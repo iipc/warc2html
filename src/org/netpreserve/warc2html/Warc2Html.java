@@ -106,8 +106,33 @@ public class Warc2Html {
 
     public static String makeUrlKey(String url) {
         ParsedUrl parsedUrl = ParsedUrl.parseUrl(url);
+        parsedUrl.setQuery(removeEmptyQuerySeparators(parsedUrl.getQuery()));
         Canonicalizer.AGGRESSIVE.canonicalize(parsedUrl);
         return parsedUrl.toString();
+    }
+
+    private static String removeEmptyQuerySeparators(String query) {
+        if (query.indexOf('&') == -1) {
+            return query;
+        }
+        StringBuilder sb = new StringBuilder(query.length());
+        boolean previousWasAmpersand = true;
+        for (int i = 0; i < query.length(); i++) {
+            char c = query.charAt(i);
+            if (c == '&') {
+                if (!previousWasAmpersand) {
+                    sb.append(c);
+                }
+                previousWasAmpersand = true;
+            } else {
+                sb.append(c);
+                previousWasAmpersand = false;
+            }
+        }
+        if (sb.length() > 0 && sb.charAt(sb.length() - 1) == '&') {
+            sb.setLength(sb.length() - 1);
+        }
+        return sb.toString();
     }
 
     private static String ensureUniquePath(Map<String, Resource> pathIndex, String path) {

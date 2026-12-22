@@ -33,4 +33,11 @@ public class Warc2HtmlTest {
         assertEquals("../e.html", PathUtils.relativize("a/b/e.html", "a/b/c/d.html"));
         assertEquals("../../z/e.html", PathUtils.relativize("a/b/z/e.html", "a/b/c/d/e.html"));
     }
+
+    @Test
+    public void makeUrlKeyHandlesEmptyQueryParameters() {
+        assertEquals("http://example.com/", Warc2Html.makeUrlKey("http://example.com/?&jsessionid=0123456789abcdef"));
+        assertEquals("http://example.com/?a=1", Warc2Html.makeUrlKey("http://example.com/?&&a=1&&"));
+        assertEquals("http://example.com/", Warc2Html.makeUrlKey("http://example.com/?&&"));
+    }
 }
